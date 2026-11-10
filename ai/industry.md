@@ -173,6 +173,12 @@ HPC components:
     - tps per user
     - Prefill worker vs decode worker
 
+Network storage protocols:
+- NVMe-oF
+- NFS
+- SMB
+- S3
+- pNFS
 
 ### Token-adaptive compute
 
@@ -238,6 +244,7 @@ Presentation: piktochart
   - Pi Zero – open‑source physical engine.
 - Boston Dynamics – owned by Google.
 - Unitree – Chinese robot company.
+- [Kinetix:2D simulation](https://github.com/FLAIROx/Kinetix)
 
 #### Unitree G1 Specs (excerpt)
 
@@ -274,10 +281,16 @@ Presentation: piktochart
 - ACL (Agent Client Protocol) - created by Zed, between editor to LLM.
 
 
-## Retrieval‑Augmented Generation (RAG)
+## RAG
+Retrieval‑Augmented Generation
 
 - Context size vs. RAG: summarization needs large context; translation can use RAG.
 - Strategies: reranking, query expansion, fake answer search, agentic tools, property graphs, RDF.
+
+- Recursive Abstractive Processing for Tree-Organized Retrieval (RAPTOR)
+  - Multiple Turns RAG (MTRAG)
+  - Hierarchical clustering
+  - Reranker
 
 ### Vector Databases
 

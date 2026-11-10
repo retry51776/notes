@@ -47,6 +47,8 @@
 >
 > They are hard to change because they integrate many life events, leading to entrenched beliefs.  
 
+- Thing scale differently is bases off modern science, the reason we don't notice because we don't scale enough.
+  - Temperature is popular scale axis.
 - Every thing can model through Dynamic System, equilibrium, limited circle. Ex: plank constance is equilibrium between gravity(black hole) & precision(high freq).
 - Discrete mathematics contains many fundamental principles; it should be taught in high school.
 - There is no solution, only trade‑off.

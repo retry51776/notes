@@ -65,6 +65,18 @@
 > 15 May – Congress passes appropriations bills (“markup bill”, 12 subcommittees).  
 > If appropriations are not ready by Oct 1, Congress uses a Continuing Resolution (CR) to temporarily fund the government.
 
+### Military
+- DOTMLPF-P
+  - Doctrine
+  - Organization
+  - Training
+  - Materiel
+  - Leadership & Education
+  - Personnel
+  - Facilities
+  - Policy
+
+
 ## Legislative
 >
 > 35‑week session; legislation is often introduced or debated at any time.  

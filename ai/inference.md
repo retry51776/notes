@@ -721,6 +721,9 @@ JSONL traces will define workload's size, but not same content.
 ## Overfit Inference Engines
 > The nose knows!
 
+## CSP Engines
+Cloud Service Provider (CSP) Engine
+
 ## Llama.cpp
 - Thread Allocation
 - Mlock: memory residency avoid OS evict
@@ -814,6 +817,7 @@ Workload:
 - Frontend
   - Prefix Aware Router
   - PrefillRouter
+- KV Block Manager (KVBM)
 
 
 ## NV Helper Tools

@@ -659,6 +659,7 @@ Hardware designs:
 
 ## Other Hardwares
 - Each GPU uses 16x PCIe Lanes, which caped by CPU & motherboard.
+  - South Bridge ~ CPU's secretary, handle none time sensitive connections.
 - Host RAM bandwidth
 - NIC bandwidth + topology
 - PSU needs separate circuit.
@@ -716,20 +717,37 @@ $50k ~ $100k
 > Compiler-scheduled DMA & memory-transfer engines feeding scratchpads does TMA & Copy Engine's job.
 > > Transfer engine Pallas provides semaphores.
 
+**von Neumann architecture**: Systolic Array
+
+https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive
+
+Differences to Nvidia GPU:
+- No warp schedulers
+- No thread switching hardware
+- Very Long Instruction Word (VLIW) compiler
+- Neighbor-to-neighbor propagation: reduce wire space, at cost latency.
+
+Scale Up:
+- Cube ~ Node 4x4x4 = 64 TPUs
+  - each Cude has 6 Faces, each Face connects another Cude's face through OCS
+  - Toroidal mesh - `Only network to neighbor TPU, GPU is all-to-all(up to 256 GPUs)`
+
 - **TPU** – Tensor Processing Units, Google’s custom AI accelerator. `wrap is small SIMD, TPU is large SIMD`
-  - MXUs (Matrix Multiply Units) - aka tensor core
+  - MXUs (Matrix Multiply Units) - aka tensor core, MMA V6 256x256 
+    - Processing Element (PE): load weight row by row, then 1 offset each transpose(x) row. Pipe offset x into MXU.
+  - VMEN - aka shared memory? 128 MiB
+  - VREG - Register
+  - Memory and DMA interconnect ~ TMA?
   - vector process unit (VPU) - aka normal math ops
   - scalar ALUs - normal CPU ops, aka control unit
   - Optical Circuit Switch (OCS) `aka programmable TPUs neighbor/network communication`
-  - Cube ~ Node 4x4x4 = 64 TPUs
-    - each Cude has 6 Faces, each Face connects another Cude's face through OCS
-  - XLA compiler `aka CUDA for TPU`
-  - Toroidal mesh - `Only network to neighbor TPU, GPU is all-to-all(up to 256 GPUs)`
   - 1.2 TB/s between TPUs @ v7 @ max 9,216 chips
-  - Differences to Nvidia GPU
-    - No warp schedulers
-    - No thread switching hardware
-    - Very Long Instruction Word (VLIW) compiler
+
+Software:
+- XLA compiler `aka CUDA for TPU, most complexity here`
+
+
+
 - **Colab** – Free notebooks with GPU/TPU access.
 - AlphaChip - RL chip floor planning
 
@@ -868,8 +886,20 @@ Known Bugs:
 - Data Movement Engine (DME) ~ TMA
 
 ### Cerebras
+> Higher clock rate.
+> WSE has hoes for backpack screws.
 
-whole wafer chip ~ 40GB SRAM
+- Field Replaceable Unit (FRU)
+- Chassis
+  - Backpack
+    - Engine Block
+      - Voltage Regulator Module (VRM): power
+      - IOVRM boards: io
+      - WSE: whole wafer chip ~ 40GB SRAM
+        - 84 retical area: 7 col x 14 rows
+          - fine pitch connections: thousands per retical area
+      - cold plate: cooling
+- millions tiny cores, no tensor core.
 
 ### Intel
 
@@ -944,6 +974,14 @@ Pitfall:
 signal speed ~ 2 millimeter per 1 nanosecond
 
 decode care more about latency than throughput, and increase RAM capacity.
+
+### Fix Hardware
+- FurMark: free benchmark software; 3DMark paid version.
+- Small Capacitor Failure often won't kill GPU, but make power supply riskier.
+- Power Supply:
+  - VCore: most power phrases for Core
+  - VMem: few power phrases for DRAM
+  - Power Manager (PWM) controller
 
 ## Benchmark
 

@@ -7,6 +7,28 @@
 - Vera ETL256 reference rack architecture
   - NVLink Cartridge + NV Switch + Backplane ~ Hardware for NVLink Fabric
 
+## Network Foundation
+Collective Operations:
+- Synchronization
+- Data movement
+  - Broadcast
+  - Scatter: each rank gets subset of data
+  - Gather: collect all ranks into single rank
+  - All-gather: every rank broadcast & gather;
+- Reduction
+  - Reduce
+  - Reduce-scatter: every rank get op(sub_set)
+  - All-reduce: reduce-scatter + all-gather
+- Ordered collective: cumulative transforms
+  - Scan (Prefix Sum)
+  - Exclusive Scan
+
+Communication Patterns:
+- Ring
+- Halo: Neighbor exchange
+- Tree
+- Butterfly
+- Torus
 
 ## Rack
 
@@ -52,7 +74,7 @@ Rack Components:
   - Fibre Channel
 
 Physical Connections:
-- Octal Small Form-factor Pluggable (OSFP)
+- Octal Small Form-factor Pluggable (OSFP): both NVLink & IB switches uses.
 
 > We don't want traffic go through typical k8s ingress or service routing, we route traffic through pod's sidecar.
 
@@ -99,6 +121,8 @@ OCS:
 
 ### NVLink
 > Hardware, need NCCL/NVSHMEM softwares to operate. UALink is open protocol alternative.
+>
+> No NIC.
 
 - NVLink Bridge: 2 GPUs bridge hardware, for PCIe cards
   - PCIe H100 has NVLink bridge connectors(3 slot section for single connection)
@@ -120,8 +144,28 @@ OCS:
 
 > **Multicast** one virtual GPU address that represents multiple physical memory locations.
 
+- NICs ~ 物流通道到HBM
+- BlueField DPUs ～ NVLink 通道门卫/海关，可以共用
+- NVLink Switch ~ 物流中心
+- NVLink-C2C ~ 协议(Chip-to-Chip)
+
 ### Communication Library
 > Developer control IO through Communication Libraries. NCCL is most popular, second is NVSHMEM.
+
+```md
+Distributed System
+├── Global (All Nodes)
+│   ├── WORLD_SIZE        → Total number of processes
+│   └── RANK              → Global process ID
+│
+├── Node (Machine)
+│   ├── GROUP_RANK        → Node ID (typical torchrun)
+│   └── LOCAL_WORLD_SIZE  → Number of processes on this node
+│
+└── Process (Within Node)
+    ├── LOCAL_RANK        → Process ID within node
+    └── CUDA Device       → Assigned GPU (often LOCAL_RANK)
+```
 
 #### UCX
 > Unified Communication X(UCX) primarily a host-side (CPU) communication framework/API.
@@ -144,29 +188,6 @@ Kernel/ISA Primitives:
 - `multimem.load`
 - `multimem.st.async`
 - `multimem.cp.async.bulk`
-
-Collective Operations:
-- Synchronization
-- Data movement
-  - Broadcast
-  - Scatter: each rank gets subset of data
-  - Gather: collect all ranks into single rank
-  - All-gather: every rank broadcast & gather;
-- Reduction
-  - Reduce
-  - Reduce-scatter: every rank get op(sub_set)
-  - All-reduce: reduce-scatter + all-gather
-- Ordered collective: cumulative transforms
-  - Scan (Prefix Sum)
-  - Exclusive Scan
-
-Communication Patterns:
-- Ring
-- Halo: Neighbor exchange
-- Tree
-- Butterfly
-- Torus
-
 
 > NCCL 2.x device APIs now converge toward NVSHMEM.
 >
@@ -205,6 +226,11 @@ Optical Industry Trend @ 2026:
 Problems:
 - Link Flap 链路闪断
 - MMean Time Between Failures (MTBF)
+
+Compiler:
+- Mercury
+- TritonDistributed
+- Syncopate
 
 ## OBB
 

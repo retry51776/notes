@@ -110,7 +110,7 @@ terms:
   - domain-to-benchmark synergy
   - domain-to-domain synergy
 
-
+> Bad dataset also necessary, for LLM aware what is Bad vs Good.
 
 ### Backprops Kernels
 - atomic additions for gradient accumulation
@@ -229,18 +229,19 @@ DIFFER(Agentic vs Reasoning) Traits:
 - action consistent with planning
 
 Harness:
+- Where to RUN?
+  - execution sandboxes
+  - orchestration framework
+- Which can ACCESS?
+  - tool servers
+  - browsers
+  - terminals
+  - search engines
+  - simulators
+  - persistent memory system
+- How much is budget?
+  - api layers
 
-- tool servers
-- browsers
-- terminals
-- search engines
-- simulators
-- execution sandboxes
-- api layers
-- persistent memory system
-- orchestration framework
-
-- Environment-building
 
 **PPO components**:
 

@@ -36,8 +36,8 @@ research teams:
     - Intel Xeon (S > W > E > D)
     - AMD (bad for NCCL, tune NUMA NPS settings)
   - Backend Networking | InfiniBand (fastest)
-    - ConnectX-7 NIC * 8 $($2k)
-    - Bluefield-3 DPU * 2 ($3k)
+    - ConnectX-7 NIC * 8 $($2k) 园区大门
+    - Bluefield-3 DPU * 2 ($3k) 快递管理员
       - more expensive than connectX
       - has build-in CPU
       - network virtualization
@@ -98,6 +98,26 @@ research teams:
       - AI Enterprise $4.5k per GPU per year
   - Virtualization
 
+Cost:
+- Data Center ~ 10B+/100mw
+- Pod ~ 100M/2mw
+- Rack ~ 3M/100kw
+- Node ~ 300K/10kw
+- GPU ~ 25K/700w
+
+DC components:
+- Compute
+- Storage
+- Network
+- Power Supply
+  - Substation
+  - Transformers
+  - UPS
+  - Power shelves
+  - Power Distribution Unit
+- Thermal Management
+  - Coolant Distribution Unit
+
 ### Server Tray
 
 - CPU * 2
@@ -127,6 +147,7 @@ research teams:
 
 ### Nvidia Product Lines
 
+- DSX POD `DC in Container ~ 7 racks`
 - **Rubin NVL 144 CPX** `CPX means cluster comes w LPU`
 - **NVL72 Cluster**: 72 × B200 GPUs. 13.5TB HBM 17TB RAM @ 1440PFLOP
 - **DGX SuperPOD**: n × NVL72 Nodes.
@@ -136,7 +157,7 @@ research teams:
   - GH200 CPU has 900 GB/s bi-directional bandwidth between the CPU and GPU memory, much higher than others.
 
 - GB300 ~ $100k with 700GB HBM3
-- **Quadro** – Professional workstations.
+- **Quadro | RTX** – Professional workstations.
 - Spark ~ $4k with 128GB DDR4
   - https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/719
   - [sparkrun](https://github.com/spark-arena/sparkrun)
@@ -212,6 +233,45 @@ GPUDirect Storage (GDS) support 27 GBps
 > Usually deploy as container. Has SDK container w full tool sets, and Server container.
 
 - Nsight Compute - Kernel optimization
+- Diagnostic:
+  - NVIDIA Modular Diagnostic Software (MODS)
+  - NV Data Center GPU Manager (DCGM)
+
+### Modular Diagnostic Software
+> Not public, often bundle in FLASH USB with TinyLinux.
+
+> Memory Start from button right, higher channel, then lower channel, then next bank.
+
+> First: go into `/570.215_5070` folder that match your GPU.
+- `/570.215_5070`
+  - 570.215: driver/MODS package version: 570.215
+  - 5070: GPU model
+
+> Second: Run `mods` or `mats`
+- `mods`: main binary, output `mods.log`
+- `mats`: GPU memory testing executable, output `mats.log`
+
+> Third: Read DX
+- 12 digits MODS error codes
+  - 1. One digit to signify whether this test was
+  a. run at static voltages and clocks
+  b. switching between inflection points on a V-F curve
+  c. Sweeping the V-F curve
+  - 2. Two digits to specify the V-F index at which the test failed. This value is 0 if we
+  are using legacy P-states.
+  - 3. Two digit to represent P-states used during this run
+  - 4. Three digit test number
+  - 5. Three digit error number
+
+NV_PFB_FBPA_0_TRAINING_STATUS:
+- `_0_`: Channel number
+- Code ends in 2: Faulty memory at Bank 0.
+- Code ends in 8: Faulty memory at Bank 1.
+- Code ends in A: Both Bank 0 and Bank 1 are faulty.
+
+
+- `modsdisk.zip`
+
 
 ### GPU Driver
 > GPU has privileged GPU configuration registers, that normally can't change. https://github.com/Zagitta/gpu-unlock
@@ -255,7 +315,7 @@ CUDA: New Features and Beyond by Stephen Jones. Every year talk about CUDA direc
 
 Developer Control Scopes:
 - CUDA Application: Global Memory variables
-  - CUDA Stream
+  - CUDA Stream: can set priority
     - Kernel: gridDim & blockDim
       - CTA / Block: Shared Memory variables
         - Thread: Register variables
@@ -278,7 +338,7 @@ GPU Control Scopes:
 | Compiler Stack                 | nvcc · nvrtc · nvptx · ptxas                                              |
 | Host Runtimes & Tools          | CUDA Runtime · Drivers · Nsight Tools · Installers                        |
 
-
+CUDA-X Libraries:
 - cuBLAS (Basic Linear Algebra Subprograms)
   - GEMM (General Matrix-Matrix Multiplication)
 - cuDNN (CUDA Deep Neural Network)
@@ -350,6 +410,8 @@ nvcc -O3 kernel.cu
 cmake -B build
 cmake --build build
 ```
+
+Groq LPU compiler defined each clock cycle.
 
 ### Kernel
 

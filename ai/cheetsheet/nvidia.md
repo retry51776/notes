@@ -15,7 +15,7 @@
     - Dynamo
       - NV GPU Operator
         - K8s ClusterPolicy
-      - DCGM Exporter
+      - NV Data Center GPU Manager (DCGM) exporter
   - NVIDIA Mission Control
     - Simple Linux Utility for Resource Management (SLURM) `workflow manager`
 
@@ -208,6 +208,7 @@ GPU → DCGM Exporter (:9400/metrics
 
 Tools:
 
+- NVIDIA MODS (Modular Diagnostic Software)
 - SLURM
 - nvidia-smi pmon
   -  NVML is c++ library expose nvidia-smi to addon
@@ -217,6 +218,11 @@ Tools:
 - NVIDIA GPU Operator `K8s monitor`
   - `node-role.kubernetes.io/gpu=true:NoSchedule`
   - `mig & config.yaml` shard GPUs
+
+```bash
+# Check HBM
+dcgmi diag -r memory -p "memory.is_allowed=True"
+```
 
 ```bash
 # SLURM View All Running / Queued Jobs

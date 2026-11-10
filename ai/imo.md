@@ -35,6 +35,7 @@ Most likely automate by AI industries traits:
 
 ## Frustrations
 
+- GPU Power Pins connection is terrible, must make sure fully seated, or overheat & melt. Need to update 48V reduce AMP asap. 
 - floating-point addition is not associative, caused non-deterministic.
 - GPU different kernel paths will cause different accumulation, result diff. Bad for compression.
 - CUDA code won't error out, most are byte ops that mess up without error.
@@ -155,6 +156,7 @@ Maybe for some repeat tasks, warm up KV cache that repeat trigger. similar to Pr
 
 ## IMO
 
+- GPU hardware performance ~ water fall decrease; TPU performance linear decrease with communicate distance.
 - Mobile age is NOT new information medium, it's NEW behavior collector. Agent is NOT new info medium.
   - Internet is agitator of info, which large info give birth to LLM.
   - What will new agent age give birth to? 
@@ -553,6 +555,11 @@ Training often uses beam search, while inference favors sequential revision.
 ### 25
 
 ### 2026
+
+- Weight-Space Programming https://rikiyat.github.io/blog/weight-space-programming/
+  - Weight & Training Description & Scene.txt & Text Feedback
+  - Kinda repair process: removed obstacle(ex: reasoning loop, refusal), not add ability!
+  - Only output update weight coordinate, 0 means no change.
 
 - <https://research.google/blog/sequential-attention-making-ai-models-leaner-and-faster-without-sacrificing-accuracy/> shrink up & down, find which feature matters. Aka contrast between training data vs benchmark data. When a feature is "locked," its selection weight $w_i$ is permanently set to 1.0.
 
