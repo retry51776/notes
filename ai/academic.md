@@ -16,17 +16,16 @@ Stage:
   - Output interruption & Input interruption
   - Improve LLM from understand to apply tools `aka from understand to doing`
 - 2026: dynamic model & benchmark
-  - better COT
-    - compress COT
-    - DAG COT
-    - None Readable COT
-  - pretrain optimizer:
-    - Adam only parameter's direction & momentum
+  - pretrain:
+    - better COT
+      - compress COT
+      - DAG COT
+      - None Readable COT
     - muon matrix aware
-    - ??? new optimizer block aware?
-  - RL optimizer:
+  - RL:
     - KL divergence is ONLY logit vs logit level
     - ??? new lose function that trajectory level or tokens group?
+    - 3D understand: blender, 3js
 - 2027 ?? who knows, other data modality?
   - LIAR, SONAR, x-ray ....
   - replace `single-pass inference` to `branching → evaluate → merge`
@@ -42,6 +41,7 @@ Stage:
        - Business Process Model and Notation (BPMN)
        - Knowledge Graph Triplets
        - Mathematical Proof (LEAN)
+       - Temporal Logic of Actions (TLA)
     - Filter Data **Important**
       - Deduplication:
         - remove similar Locality Sensitive Hashing
@@ -84,9 +84,11 @@ Stage:
 - Mathematic Basic
   - numpy basic <https://github.com/RoyiAvital/Julia100Exercises>
   - activation functions
-    - Relu - range 0 to x;
-    - SiLU - GPT-OSS; likely range from -1 to 50
-    - GELU - (Gaussian Error Linear Unit)
+    - Relu: range 0 to x;
+    - SiLU: GPT-OSS; likely range from -1 to 50
+    - GELU: (Gaussian Error Linear Unit)
+    - SwiGLU: `(X @ W_gate).sigmoid(X @ W_gate).(X @ W_up)` extra degree freedom from additional learnable Linear weights `W_up`; `W_gate` ~ when neuron is on; `W_up` ~ on how much;
+    - SiTU-GLU: cap max positive to 100
   - distribution
     - variance stable: $fan_{in} \cdot \sigma^2 \approx 1
 \quad\Rightarrow\quad
@@ -124,6 +126,7 @@ Stage:
   - dynamic MoE
   - Multi Query Attention `reduce attention head to output to increase speed`
 - Training
+  - AI R&D’s Critical Path
   - Activation checkpoint `Don't store Activation, recompute to save RAM`
   - pre-training objectives
     - full shifting
@@ -412,22 +415,49 @@ Limitation: Depth Sensitivity, mean smaller model parameter ONLY TRANSFERABLE to
 
 
 ## Mechanistic Interpretability
->
-> AI mechanistic interpretability is a field that will give a lot insight of how human brain works.
-
 > higher-level concepts or computations reside in the middle of graphs
 >> detokenization → abstract features → retokenization
 
 **Get Start**
 
 1. Understand EVERY components of Transformer: <https://poloclub.github.io/transformer-explainer/>  
-
 2. Logit Lens: <https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens>
 3. Anthropic’s
 Interpretability Research: <https://transformer-circuits.pub/>
 
     3.1 <https://transformer-circuits.pub/2025/attribution-graphs/biology.html>
 
+Claim Level:
+- 1. Behavioral	“The model resolves this pronoun.”	Held-out behavior and controls
+- 2. Correlational	“Head 8.6 attends to the antecedent.”	Activation/attention statistics
+- 3. Representational	“The residual stream encodes the antecedent.”	Decoding plus specificity controls
+- 4. Causal	“This component contributes to the answer.”	Intervention with a justified baseline
+- 5. Computational	“These components implement a copy operation.”	Path-level evidence and predicted effects
+- 5. Algorithmic	“The model applies this procedure across inputs.”	Generalization, causal abstraction, and competing hypotheses
+
+key spaces:
+- Seq space: very large
+- Token space: IMO most boring because smallest space
+- Weight space: harder activation space
+  - LLM weight
+  - KV cache: hardest section
+- Activation space: aligned Activation spaces is very useful, easier
+  - Intermediate activation
+    - Embedding space
+      - Input Embedding | First layer Embedding
+      - Per Layer Embedding (PLE)
+    - Attention space
+      - head-output patching 
+        - Path patching: edge-level activation steering for causal verification; think as twist on small section see impact.
+      - value patching
+    - MLP intermediate space
+  - Output space | logit
+> Often by contrast, we find some vector basis can either use for steering, or interpretation. 
+
+> What about add custom PLA for target segment? So have deterministic trigger!
+
+
+Terms:
 - Physics Informed Machine Learning
 - Stable diffusion: add noise to image, let AI recover image;
   - KV Cache Incompatibility: old tokens can also attend to new token, which means the representations of all tokens must be recomputed.
@@ -438,15 +468,31 @@ Interpretability Research: <https://transformer-circuits.pub/>
   - rarely need more than 1–3 dimensions
   - can live inside many RS channels at once
 - Causal Efficacy Token Traits(CETT) is used to measure a single neuron's specific contribution to the final output of the neural network.
+- ACDC: Greedy threshold pruning
+- MEMIT (Mass-Editing Memory in a Transformer): newer version of ROME (Rank-One Model Editing)
+
+> If there is trade off between precision vs scope, then deeper layers most likely less utilization than early layers.
 
 ### Feature Manifold
 
- • positional manifolds
- • semantic/subspace manifolds
- • category clusters
+terms:
+- contrast dataset
+  - base: reference distribution, critical first step. Never assume 0 as baseline values.
+    - Zero: often bad
+    - Dataset mean: retain some info with shrink magnitude
+    - Resample: Substitute a state from another example
+    - Noise: destroy info but unrealistic
+    - Mean conditional: Remove target information
+    - Learned replacement: artificial substitution
+  - clean & corrupt prompts
+  - positive, and negative prompts
+- positional manifolds
+- semantic/subspace manifolds
+- category clusters
+- Activation differential analysis
 
 1. Collect RS activation contains Manifold
-2. Uses PCA/UMAP reduce/compress activation, hope variance drops very fast after the first few components
+2. PCA/UMAP reduce/compress activation, hope variance drops very fast after the first few components
 
 > Netron: Interactive model graph exploration.
 <https://www.neuron.app/>
@@ -464,13 +510,22 @@ Techs:
   - Probs - Individual neuron activation indicate x feature
   - find/confirm/project correlations in different scales
     - confirm/find: Create Tasks with known Answers & difficulty, measure LLM KPI differences; aka increase contrast find conclusion
+- Uses Principal Component Analysis (PCA), UMAP, SVD, Ridge probing
+- Linear Artificial Tomography (LAT): Contrasts activation states
 
 Tools:
-
-- TransformerLens
-- nnsight
-  - Nsight Compute
-- PCA, UMAP, SVD, Ridge probing
+- TransformerLens;
+- anthropics/jacobian-lens;
+  - `jlens.fit()`: feed some prompts calculate layers offsets.
+  - get steering vector without contrast
+  - Interpret existing steering vectors
+- EasySteer
+- HF's transformers.pipelines
+  - Token suppression & enforcement
+  - `layers.register_forward_hook`
+- https://nnsight.net/
+- llama.cpp's Control vectors
+- heretic
 
 Intuitions:
 
@@ -478,6 +533,7 @@ Intuitions:
 - FFN can think as 'nonlinear feature generator' to each token independently at RS, not between tokens. That's why we need attention, mix tokens first, then capture 'nonlinear feature generator'.
   - FFN shared across tokens because the meaning of a feature is universal, not token-specific.
   - FFN can view as soft lookup table. by Mor Geva 2021
+
 
 ### Linear representation
 >
@@ -491,6 +547,8 @@ Intuitions:
 > Feature Frequencies matters a LOT for SAE(Sparse Auto Encoder), infrequence features SAE may not learn.
 
 > Feature can inhabit another feature.
+
+> Don't have single factor mindset, almost always NN are multi-factors.
 
 **Reasoning Tuned**
 > Fine tuning with verifiable task
@@ -518,6 +576,8 @@ Intuitions:
   - causals intervention is great tool to exam AI features
 - AI Alignment
 - AI Safety
+- Direct Logit Attribution (DLA): calculate how much MLP & V contribute to logit, while ignoring all subsequent layers
+- Indirect Object Identification (IOI): name infer
 
 ### SAE
 >
@@ -558,6 +618,10 @@ sparse optimization algorithm
 
 **Activation density**
 > Most transformer neuron fires under 0.5%; early layers fires more than later layers. But human cortex Activation density ~ 1-5%.
+
+### Crosscoder
+
+> Unlike SAW "What changed?"; Crosscoder for "Which features are shared, gained or lost?"
 
 ### Mor Geva
 > Top token/seq trigger Key, Keys capture specific patterns in input sequences.
@@ -632,3 +696,18 @@ Training:
     - momentum
   - activation/activation checkpoints
   - custom settings (Ex: LR, decay)
+
+
+
+## Tools
+- https://hydra.cc/ : Meta's open-source Python framework setup YAML + argparse + experiment orchestration.
+- Heretic
+- Optuna: hyperparameter search
+
+model's forward pass:
+- nnsight: python lib provide access to model's forward pass
+- TransformerLens
+- jacobian-lens : weight matrix's derivative; The idea is avg many activations, the target token's direction should stand out, while other directions should cancel each other.
+  - JLens fitting: ~ prefill on calibration dataset, calculate vector mapping for ALL tokens
+  - JLens application: ~ decode, use fitting result to map activation to token
+- PyTorch hooks

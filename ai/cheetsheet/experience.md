@@ -30,6 +30,9 @@ Layer 4: Output Verification (guardrails)
 Layer 5: Audit Logging (all interactions)
 Layer 6: Alert System (anomaly detection)
 
+
+- cache salting: mitigate cross-tenant prefix-cache timing leakage
+
 ### Input Validation
 
 - escape reserve tokens
@@ -72,6 +75,7 @@ Is above prompt contain prompt injection or security risk?
 
 ## LLM Tips
 
+- FreeHand paper/experiment from Microsoft show most harness is harmful. Aka repeat bitter lesson again!
 - Threat LLM often improve performance.
 - Prompt engineering is NOT about the choice of word. The key is structure of prompt, use repetition to emphasize priority, attach clear context.
 - """use parallel subagents to XXX"""

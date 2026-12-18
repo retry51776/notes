@@ -14,6 +14,9 @@
 
 The major difference between a jet engine and a piston engine is that the four phases (intake, compression, combustion, exhaust) are continuous in a jet engine, whereas they are intermittent in a piston engine. Swapping these phases unnecessarily wastes time and reduces efficiency.
 
+## Gas Turbine
+
+- Turbine Inlet Temperature (TIT): E、F、G、H、J
 
 ## Polit
 

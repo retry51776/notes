@@ -483,6 +483,11 @@ Tools:
 - Nsight System - Advance GUI debugger
 - nvprof
 
+Compiler:
+- nvcc: NV compiler
+  - Host codes compiler: GCC, Clang
+  - Device codes compiler: NVVM, PTX
+
 ```md
 CUDA APIs
 ├── CUDA Driver API                    # <cuda.h>
@@ -748,6 +753,9 @@ cuda::device::experimental::
         /* y = */ 0,
         bar
     );
+
+// volatile variable will ALWAYS reread
+volatile int x = 0;
 ```
 
 
@@ -794,6 +802,9 @@ https://github.com/NVIDIA/TileGym
 cuTile autotuner
 
 @cuda.tile.kernel invoke @cuda.tile.function
+
+### Numba
+> Closest to CUDA, in python.
 
 ### nvmath-python
 
@@ -1054,7 +1065,7 @@ Kernel layer
 └── `cutlass::gemm::kernel::GemmUniversal`
       │
       ├── **Tile Scheduler**: grid-strid loop, ASSIGN work to CTA
-      │   ├── Conventional: 1 C tile per 1 CTA; good for Large M,N, bad if small C
+      │   ├── Conventional: 1 tile per 1 CTA; good for Large M,N, bad if small C
       │   ├── Stream-K(Persistent scheduling): fixed # workers, rotate work chunks; Irregular batch M/N.
       │   └── Split-K: each CTA works 1 slice of K, good for M/N are small and K is large.
       ├── **Mainloop**: inner loop of kernel
@@ -1287,3 +1298,7 @@ llama_memory_seq_cp(
 > > Features: memory layout definetion, ownership, Compile-time params.
 >
 > CPU runtime + scheduler + CPU SIMD + GPU kernels + hardware specialization can all live in one compiled language.
+
+- LayoutTensor: cutlass
+- Structured Kernel: reuseable kernel templates
+- rely on NVSHEM, provider prebuild lib

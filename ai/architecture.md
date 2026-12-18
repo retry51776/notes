@@ -13,8 +13,16 @@
 - Agent Lifetime: compressed memory, task status, tool status, todo list.
 - Sequence Lifetime: KV cache
 - Token Lifetime: input token, output logit
-- Layer lifetime: activation, query projection, attention score, Embedding/Engram-style memory
+- Layer Lifetime: activation, query projection, attention score, Embedding/Engram-style memory
 - Kernel Lifetime: which matrix, ops in SRAM
+
+Spaces:
+- Network Structural Space
+- Activation Space: inputs ranges trigger neuron's Activation
+- Gradient Space
+- Functional Space: output ranges
+
+> residual stream looping primarily improves computation efficiency and state accessibility. 
 
 ## Byte Latent Transformer
 
@@ -56,6 +64,8 @@ Con:
 
 - compute intensive
 - Fixed function, can't dynamic adjust according length of input
+- Expert routing can be impacted by precision differences, and cause major divergent.
+  - KL0
 
 ### MOE
 > Often same expert across tokens.
@@ -85,6 +95,8 @@ Assumptions:
 ## Transformer
 
 > The KEY advance is cross attention can parallel reproduce causality.
+> > Cross Attention mix out_of_reach_info into FFN's input.
+> > Key & Value are persistent info storage, unlike RNN's hidden state can't store info without interference.
 <https://poloclub.github.io/transformer-explainer/>
 
 - x `input tokens`
@@ -319,6 +331,17 @@ Adv:
 But softmax is not associative
 
  Not dense attention.
+
+## JEPA
+Joint-Embedding Predictive Architecture (JEPA) is self-supervised training framework by Yann LeCun in 2022.
+
+## Network morphism
+> Network morphism: changes network structure while preserving computation.
+
+- Net2Net / Net2WiderNet: Interesting distill tech.
+- Activation matching
+- circuit duplication followed by functional divergence
+
 
 ## Hub
 

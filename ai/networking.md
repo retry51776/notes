@@ -58,6 +58,10 @@ Rack Components:
 - Coherent Memory Interconnect
   - CXL
   - CCIX
+  - GDRCopy
+  - RDMA (NV & AMD)
+  - CUDA Inter-Process Communication (IPC)
+  - Reliable Connected Mellanox ConnectX-5 (RC mlx5) 
 - Scale-Out Networking
   - InfiniBand
   - RoCE
@@ -74,15 +78,23 @@ Rack Components:
   - Fibre Channel
 
 Physical Connections:
-- Octal Small Form-factor Pluggable (OSFP): both NVLink & IB switches uses.
+- Optical Small Form-factor Pluggable (OSFP): both NVLink & IB switches uses.
+- Quad Small Form-factor Pluggable (QSFP)
+
+Host Device Communications:
+- Host Native: 
+- Host Control: issued on host side, bypass host copy
+- Device Native: 
+- Host Fallback: 
 
 > We don't want traffic go through typical k8s ingress or service routing, we route traffic through pod's sidecar.
 
 - Network Topology
   - Direction Connections
     - Top of Rack (ToR) switch `optical switch`
-  - two tier 8-rail optimized fat tree `different GPUs in same node points to different switches, smooth peak traffic`
+  - **Two tier 8-rail optimized fat tree** `most common CLOS 3, different GPUs in same node points to different switches, smooth peak traffic`
     - leaf switch often need optical switch
+    - Big cluster up to CLOS 7: at most 7 hops
   - Dragonfly
   - multi-dimensional Torus 
   - Ring P2P
@@ -93,18 +105,74 @@ Physical Connections:
     - Unified Fabric Manager (UFM)
   - oversubscription ~ more upload links to spine(TOR) than spine's capacity
 
+UCtrace: tool to visualize communication as graph.
+
+RoCE:
+- Maximum Transmission Unit (MTU): init benchmark & set
+- Priority Flow Control (PFC): red light stop traffic overflow switch buffer
+- Quantized Congestion Notification (QCN): yellow light slow down traffic
+
+RDMA:
+- DMA controller is key
+- by pass socket, NIC driver, transport layer, OS buffer
+- connection established out of band
+- Protection Domains
+  - Queue Pair (QP)
+    - Sender Queue
+    - Receiver Queue
+    - Shared Receive Queue
+  - Completion Queue (CQ)
+    - polling mode: lower latency at cost CPU
+    - Interrupt-based mode
+  - Memory Region (MR)
+    - RDMA NIC (RNIC)
+      - Local-key & offset & length
+      - Remote-key & offset & length
 
 ### IB
 > IB covers first 4 ISO layers: Physical, Data Link, Network, Transport.
-- Protocol:
-  - IB Reliable Connection(IBRC): relies on a CPU proxy thread
-  - IB GPUDirect Async(IBGDA): faster by bypass CPU
-  - DeepEP protocol: DeepEP Dispatch hacked version of NVSHMEM, reduce synchronization base off some assumptions.
+>
+> IB bypass CPU/OS/Socket, rely in DMA & RC network, credit-based flow control. Use Subnet Manager configures fabric, replace distributed learning and routing protocols, only discard packets at last resort.
+
+- Fabric components
+  - Host Channel Adapter (HCA): **Connect-X NIC**
+    - Virtual Lane: often each protocols has its own VL, isolated in buffering and flow control.
+      - VL0: default VL
+      - VL1–VL14: normal traffic
+      - Virtual Lane 15: for subnet manager's 
+  - IB Switch: Quantum's SwitchX or Connect-X; same subnet; Can think as a node with many NICs.
+    - Port Number
+    - Manage vs Unmanage switch
+  - IB Router: between difference IBA subnet, often unnecessary.
+  - Gateway: BlueField DPU
+- Fabric architecture
+  - **Subnet Manger**: elected control plane by node's priority
+    - `/etc/opensm/opensm.conf`
+    - `/var/log/opensm.log`
+    - Routing Engine
+    - IB trap: IB switch status change event
+  - Light sweep: every 30s scan subnet changes
+  - Heavy sweep: triggered by Light sweep
+  - Fault Isolation
+- Fabric Discover Stages
+  - Topology discovery
+    - Info Gathering: speed, port
+    - LID Assignment
+    - Path Establishment
+    - Port Configuration
+    - Switch Configuration
+    - Subnet Activation
+  - Forwarding Table
+  - Fabric Software Defined Network (SDN): YAML policy
+  - Fabric Activation
+
 - Terms:
   - Verbs: low-level instruction interface for network/RDMA operations.
   - CUDA VMM (Virtual Memory Management)
   - NVLink pointers: UVA + peer access
   - NVLink domain: group of GPUs within single fabric
+  - OpenFabrics Enterprise Distribution (OFED): IB driver software
+  - Unified Fabric Manager (UFM): centralized subnet manager's log, license software on some node.
 - Scope:
   - Intra
     - NVLink Bridge
@@ -114,15 +182,66 @@ Physical Connections:
   - Rack to Rack
     - InfiniBand switch
 
+ISO layers:
+- Upper Level Protocols
+  - IB Protocols
+    - General Parallel File System (GPFS)
+    - OpenMPI
+    - RDMA operations
+    - IB Reliable Connection(IBRC): relies on a CPU proxy thread
+    - IB GPUDirect Async(IBGDA): faster by bypass CPU
+    - DeepEP protocol: DeepEP Dispatch hacked version of NVSHMEM, reduce synchronization base off some assumptions.
+  - Legacy Protocols: TCP/IP
+- Layer 4: Transport Layer; Segmenting Assembly & Reassembly
+  - Queue Pair: all sessions will have
+  - IB Data Packet: simple for speed
+    - Local Routing Header (LRH)
+    - Global Routing Header (GRH): between subnets
+    - BTH
+    - Ext HDRs
+    - Payload: max 4 KiB packet's payload
+    - ICRC
+    - VCRC
+- Layer 3: Network Layer; **rarely use**, since most IB is single subnet
+  - Global Identifier: GID = Subnet prefix + GUID
+    - GUID: node's mac address
+    - Subnet prefix
+- Layer 2: Link Layer
+  - LID base switching
+    - Destination LID (DLID)
+    - Source LID
+    - Linear Forwarding Table (LFT)
+    - QoS info: Credit Flow Control, receiver give credit to sender.
+- Layer 1: Physical Layer
+  - Bit Error Rate (BER): 10e-15
+  - [S,D,Q,F,E,H,N,X,G]DR: x Date Rate 
+  - QSFP connector
+
+
 > Hyperconverged Infrastructure alternative NVLink
 
 OCS:
 > Google assume spine switch connections are stable at min time scale. Palomar uses mirror switch.
 
+```bash
+# prerequisite OFED installed
+
+# Turn node into subnet manager
+sudo systemctl enable opensm
+
+ibstat
+
+# Active Subnet Manager Info
+sminfo
+
+# SA query: show all nodes
+saquery -s
+```
+
 ### NVLink
 > Hardware, need NCCL/NVSHMEM softwares to operate. UALink is open protocol alternative.
 >
-> No NIC.
+> No NIC, all to all.
 
 - NVLink Bridge: 2 GPUs bridge hardware, for PCIe cards
   - PCIe H100 has NVLink bridge connectors(3 slot section for single connection)
@@ -148,6 +267,8 @@ OCS:
 - BlueField DPUs ～ NVLink 通道门卫/海关，可以共用
 - NVLink Switch ~ 物流中心
 - NVLink-C2C ~ 协议(Chip-to-Chip)
+
+Baseboard Management
 
 ### Communication Library
 > Developer control IO through Communication Libraries. NCCL is most popular, second is NVSHMEM.
@@ -208,6 +329,9 @@ Kernel/ISA Primitives:
 ### Optical
 > Physical often not stable(FAB defect, or interference); common solution is add monitor module & compensate mechanism.
 
+Wave Control:
+- Micro Ring modulator: electric field is applied to ring, changes the ring's resonant frequency.
+
 Optical Components:
 - Digital Signal Processor (DSP): signal adjustment
 - Optical-to-Electrical (OE): light shutter.
@@ -222,6 +346,10 @@ Optical Industry Trend @ 2026:
   - CPO GPUs: at least 2028 Feynman
 - Optical I/O: GPU integrate CPO switch chip
 
+> A big chip with flex cable & optical cables for IO.
+
+Optical Connections:
+- LC / SC / FC
 
 Problems:
 - Link Flap 链路闪断
@@ -231,6 +359,9 @@ Compiler:
 - Mercury
 - TritonDistributed
 - Syncopate
+
+Products:
+- quantum-X800 @ 4TB/s
 
 ## OBB
 

@@ -83,6 +83,8 @@ Different:
 
 ## Speculation
 
+- Pretraining ~ "Monkey see Monkey does!"; RL ~ "Life experiences"
+- Defect tolerant at cost life spam.
 - LLM's understanding very stable, that understanding with equilibrium by many other anchor points. But human's understanding usually linked to few anchor points, the understanding in brain not fully stable.
   - stability at the cost of robust entropy.
 - Persistent activity is believed to support working memory.
@@ -215,6 +217,7 @@ The seven networks(~ LLM functional circuits) are:
 ## Glossary
 
 - Temporal-Difference (TD) Learning `Learn by comparing what you expected now vs. what you expect next.`
+- Intermittent Reinforcement > certainty reward
 
 ## Problems
 

@@ -74,7 +74,7 @@
 ## Tradeoff
 
 > Allocate Space & Energy between Information Locality vs Compute Locality
-
+Architecture Design:
 - Compute
   - Complexity vs Performance
   - Speed vs Accuracy
@@ -89,3 +89,8 @@
   - Impossible Triangle: capacity, throughput, latency
   - Information Lifetime
   - Temporal / Spatial locality: Temporal ~ Time; Spatial ~ Space;
+
+
+MechInterp:
+> IMO this is byproduct of generalization.
+- Interoperability vs Comprehensiveness

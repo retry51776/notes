@@ -18,3 +18,6 @@
 | West Coast                   | 26    |
 
 *Note: “imply odd” is a gambling term.*
+
+## Rare Earth
+Rare Earth main reason is 4f layer electron in Standard Physic Model. 4f layer has 7 rails, 7 * 2 + 1 = 15 types rare earth.

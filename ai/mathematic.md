@@ -2,6 +2,10 @@
 
 List all mathematic tools relate to AI.
 
+- Leiden Declaration on AI & Mathematics
+  - Autoformalisation to LEAN by AI often has mistakes: agent assume mistake & silently changed true formula.
+  - Existed math prove documents often has ambiguities that AI has freedom to assume.
+
 ## Principle
 
 - Central Limit Theorem (CLT) ~ distribution probability / network stability
@@ -28,20 +32,34 @@ List all mathematic tools relate to AI.
     - trace
     - determinant
     - transpose
-    - eigenvalues & eigenvector
-      - eigenvalues > 1 causes exploding training
-      - Sinkhorn-Balanced(double stochastic matrix): normalizing rows and columns
   - Orthogonal matrices intuitions
     - Length & angle(information) preservation
     - Inverse = transpose; typical Inverse is expensive op, but transpose is cheap
     - Columns = orthonormal basis; independent features
     - best possible numerical stability
     - orthogonal ≈ “no learning”, only rearrange
-  - SVD (Singular Value Decomposition) `find the best orthogonal basis vectors within matrix`
-    - V (Right Singular Vectors) `orthonormal basis for the input space; square matrix match with x'col;`
-    - U (Left Singular Vectors) `orthonormal basis for the output space; square matrix match with x'row`
-    - Σ (Singular Values) `how much each of these basis directions is stretched or scaled during the transformation. same shape x matrix`
-  - whole row i represent node i, whole column j represent node j. matrix[i][j] element value represent node 1 connection to node j.
+- M, N, K
+  - A: M × K,	each A's element reuses N
+  - B: K × N,	each B's element reuses M
+  - C: M × N, each C's result accumulated K
+
+### eigenvalues & eigenvector
+> Square matrix can have multiple or none combinations eigenvalues & eigenvectors:
+- eigenvector: matrix's core directions
+- eigenvalues: scale factor of eigenvector; when > 1 causes exploding training
+- Sinkhorn-Balanced(double stochastic matrix): normalizing rows and columns
+
+
+### Singular Value Decomposition
+> Singular Value Decomposition (SVD): rotate → stretched → stretched.
+> > SVD more generalized method used for non-square matrices
+
+- V (Right Singular Vectors): `orthonormal basis for the input space; square matrix match with x'col; rotation input perverse input length.`
+- U (Left Singular Vectors): `orthonormal basis for the output space; square matrix match with x'row; rotation Σ perverse Σ length.`
+- Σ (Singular Values): `how much each of these basis directions is stretched or scaled during the transformation. same shape x matrix; change length! Higher Singular Values means critical dimension!`
+
+> **lower rank approximation**: subset V, U, Σ according top-k Σ values. Similar to MMA m, n, k where shrink k WON'T change output's shape. M ~ V; N ~ U; **K ~ Σ**;
+- whole row i represent node i, whole column j represent node j. matrix[i][j] element value represent node 1 connection to node j.
 
 
 ```md
@@ -78,6 +96,11 @@ Epilogue ~ post-processing
 ```
 
 ### Jacobian Matrix
+- Jacobian Matrix ~ matrix(represent multi variables)'s derivative;
+  - Linear Transformations: all Jacobian Matrix values are scaler
+  - Nonlinear Transformations: some Jacobian Matrix values has x, y variables
+- determinant Jacobian ~ area scale factor
+
 Five functional properties of a global workspace:
 - Verbal report.
 - Directed modulation.
@@ -339,3 +362,44 @@ Decision / Search Problems
 
 terms:
 - regret: `chosen strategy - theoretical maximum reward`
+
+
+## LEAN
+
+Original theorem -> Tactic engine: Induction, rewrite, apply, cases -> Proof obligation
+
+> The goal is make some desired properties project/carry to theorem.
+> > Ex: 欧拉乘积公式(Euler Product Formula) links infinite sum to prime numbers. So many integer's properties now can project to prime numbers. Use recursors 反复 乘infinite sum函数，然后减，把所有质数逐个排除于infinite sum函数。
+>
+> > Ex: If we want some constance/consistency, we design some forces cancel each other.
+
+- definitions
+  - theorem: about to prove
+  - inductive types
+    - Nat: Nature Numbers
+    - Int
+    - Ordering
+    - Bool
+    - Subtype
+- rule books
+  - recursors
+  - Induction
+  - rewrite
+  - apply
+  - cases
+- arithmetic law
+  - math lean: prebuilt public library
+  - tactic: import 3rd party methods to resolve
+- kernel: a small, trusted program responsible for verifying the validity of a mathematical proof
+
+
+- lemma check ~ lean check
+  - prove or refute
+
+LEAN don't support:
+- Bayesian: maintain and update uncertain
+- Paraconsistent reasoning: human can tolerated contradiction but LEAN can't
+- Analogical
+- Temporal/time logic: hypothesis survived through time without contradiction is HARD
+- Resource-sensitive reasoning
+- Adversarial reasoning

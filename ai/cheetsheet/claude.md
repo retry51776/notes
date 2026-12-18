@@ -5,6 +5,14 @@ https://zhuanlan.zhihu.com/p/2022438622347937238
 - https://github.com/SemiAnalysisAI/InferenceX
 
 - Dual Buffer Queue
+- Claude Dynamic Workflow
+  - 1. prompt
+  - 2. skill: reuses template
+  - 3. subagent: only report to master
+  - 4. agent_team: subagents can communicates
+  - 5. workflow: JavaScript script manage parallel agents
+    - `/deep-research`
+- `/goal`: single agent nested & loop on single goal
 
 ## Workflow
 Agent Turn

@@ -508,7 +508,7 @@ Tech stacks:
 - CUDA GreenContext - spatial partitioning of the GPU
 - Green Context - Dynamic partition with guaranty. Aka define consumer/worker & routing_key.
 - Multi-Process Service (MPS) - Controlled GPU partition.
-- Multi-Instance GPU (MIG) - fixed GPU partition
+- Multi-Instance GPU (MIG) - fixed PU partition
 
 > CUDA has 2 main libraries categories: computation libraries & Communication libraries.
 
@@ -688,6 +688,7 @@ $50k ~ $100k
 - Preboot eXecution Environment(PXE): bare metal boot loader;
 - GPU default Full Height Double Width. Often consumer GPU are slight more width;
   - Backplane: OXM or SXM GPU interconnect board;
+  - Midplane: Rubin's Backplane to network & IO
 
 ## NEO Cloud Providers
 
@@ -713,6 +714,7 @@ $50k ~ $100k
 ### Google
 
 > TPU network is way harder to hot swap!
+> > TPU hardware design baked in assumption io to next neighbor, caused more restricted topology.
 >
 > Compiler-scheduled DMA & memory-transfer engines feeding scratchpads does TMA & Copy Engine's job.
 > > Transfer engine Pallas provides semaphores.
@@ -881,9 +883,12 @@ Known Bugs:
   - MI300 ~ $20k w 192 GB, OAM connector
   - UALink support
 - Uses **HIP** to translate CUDA code to AMD GPUs.
+  - `*.hasco` ~ `.cubin`
 
 - AITer `AMD inference kernels, like FlashInfer`
 - Data Movement Engine (DME) ~ TMA
+
+- RT-MLAS: compress shared components ray traces RAM pressure with hierarchy
 
 ### Cerebras
 > Higher clock rate.

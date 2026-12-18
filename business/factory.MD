@@ -40,3 +40,13 @@ Street words
 - Sales & Marketing `Sales often complaint about speed`
 - Master Planning `Cause a lot deadlock`
 - Procurement
+
+
+## Material
+
+- carbon fiber grades
+  - T300 ~ T1100G: Tensile strength
+- Types:
+  - Milled carbon fiber
+  - Chopped carbon fiber
+  - Continuous carbon fiber

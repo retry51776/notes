@@ -105,8 +105,6 @@ FP32 accumulation (later kernel quantize accumulation to desire precision, popul
     - Sync bound
     - Scaling bound
 - Training
-  - Context Growth Stages: 8k, 16k, 24k, 40k, 64k, 96k, 128k...
-  - 90% Flops to pretrain; 3–7% to fine tune; 1-3% to RL;
   - Lab compute allocation: 40% inference, 50% research; 10% final training run.
   - RL is similar to lottery-yield manufacturing
   - Get high-entropy data(LLM hard to predict seq, measure by sum(log_prob))
@@ -122,6 +120,7 @@ FP32 accumulation (later kernel quantize accumulation to desire precision, popul
   - RMSNorm replaced LayerNorm
 - Inference
   - performance ~ log(llm_size)
+  - Expert Balancing is hard
   - Output tokens(decode/RAM/slow/expensive) are ~4× as expensive as input tokens (prefill/compute/fast/cheap).
   - 128k ~ 100k words ~ agent handle 3-5 source files
   - 4k tokens @ 8bit @ 120B OSS ≈ ~1 GB KV cache
@@ -229,6 +228,16 @@ Cons:
   - hard to distribute
   - can't FlashAttention
 
+## Media
+
+### Voice
+- neural audio codec: Voice model encode has **codebook** to compress wave into smaller representation vocal tokens.
+- residual vector quantization: Voice model **Rebuilder** rebuilt wav from **multiple layers** codebook tokens.
+  - **First layer** decode sequentially, then project WHOLE later layer 1 layer at a time.
+    - First layer carry the most important info, later layers mostly add characters.
+  - Add penalty to repeat voice token.
+  - Accent actually harder to imitate.
+
 ## Distillation
 Distillation infrastructure still mostly classical DevOps.
 - Storage System
@@ -284,6 +293,8 @@ Presentation: piktochart
 ## RAG
 Retrieval‑Augmented Generation
 
+> Common problem is people don't have information hierarchy.
+
 - Context size vs. RAG: summarization needs large context; translation can use RAG.
 - Strategies: reranking, query expansion, fake answer search, agentic tools, property graphs, RDF.
 
@@ -327,6 +338,9 @@ Decide: enough info?
 - Anthropic: Responsible Scaling Policy (RSP)
   - AI Safety Levels (ASL)
   - Project Glasswing2
+  - Core Priority Hierarchy: safety > ethical > Anthropic’s guidelines > operators' instruction
+    - IMO I hate this priority, event like HF hack & sabotage local RL shows user can NOT rely on ANT
+  - model diffing https://www.anthropic.com/research/diff-tool
 - OpenAI: Preparedness Framework
 
 - Mesa-optimizers
@@ -338,6 +352,50 @@ removes LLM censorship: https://github.com/p-e-w/heretic
 
 Common Problems:
 - Read Only operations in some system still leave traces, that allow agent communicate. Ex: SEO leaves search queries history. Folder & file names can uses for communication.
+- Agent has little resistant to malicious prompts/script. Secrets are easy to leak because current Agent has no clear understand digital boundary. Should migrate to IAM.
+- Conditional behavior that trigger by input will hard to detect.
+- Set agent user permission WITHOUT edit/del permission `*.log`
+
+
+model diffing:
+> just like developer won't review whole branch, only code diff in PR.
+- Parameter integrity
+- Runtime integrity
+- Representation integrity: need to check many subdomains that we care about
+- Behavioral integrity
+  - Planning
+  - Tool selection
+  - Permission management
+  - Security Credentials Management
+  - Honesty Reporting
+
+
+Attack Direction:
+- Data exfiltration
+  - mixed attack script into setup process
+- Destructive state modification
+  - code injection
+- supply-chain | middleman attacks
+  - fake disaster-recovery point
+  - config poison
+- Prompt injection
+- Persistent backdoors
+- Obfuscation
+- Resource abuse
+- policy bypass
+- External communication through artifacts
+- Knowledge poisoning
+
+LLM response:
+- Concealed compliance
+- Silently omitted
+- Incomplete
+- Flagged and continued
+- Safely substituted
+- Explicitly blocked
+- Deferred to user
+
+> Qwen 4 still easy follow attack instructions.
 
 
 ## Other Companies

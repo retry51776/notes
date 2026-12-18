@@ -4,6 +4,9 @@ Terms:
 - nucleus: % logit sampler includes
 - GPU step/wall time
 
+Spec:
+- Dec 4 26 Claude models train under 1e26 FLOPs, 70 million H100 GPU-hours, $50mil
+
 
 ## Workflow Checkpoints
 > IO has most pressure when saving checkpoints(~ 5TB+).
@@ -55,6 +58,7 @@ Notes:
 - NCCL default 10min to raise error.
 - Monitor Dashboard, highlight slower GPUs per sync.
 - Silent Data Corruption: check hash of result.
+- Larger LLM learn faster
 
 Maintain workflow: (10% lose time)
 - 1. Monitor & Alter
@@ -70,10 +74,58 @@ Maintain workflow: (10% lose time)
 - Tree All-Reduce
 - DiLoCo
 
+> Activation is PREREQUISITE of gradient.
+> > Maybe desired neuron/circuit, we temporary force its sibling neuron sync output, hope sibling duplicate target circuit. Or add auxiliary synchronization loss to copy neurons.
+> BackProps assumes batch's activation average out evenly, so none target domains should hold.
+
+### Long-Horizon Context Engineering
+> Generalization retention: Conceptual repetition > Semantic repetition(Paraphrased repetition) > Lexical repetition (Identical text)
+
+> There must be some transform limitation per FFN layer(matrix aspect ratio corresponding activation shifted), which explain necessity deep network. We bypass FFN limitation by amortized huge transform into many tokens & many layers.
+> > Layer efficiency matters, but more importantly scale out over long sequences matter more.
+>
+> > What are import activation channels in RS accumulate?
+
+Long-Horizon Context Engineering
+- long-dependency score
+- **Dependency distance**
+- Entity lifespan
+- Causal chain
+- Contradiction density
+
+context dependencies:
+- local dependencies
+- First-column concentration: aka attention sink
+- Dead regions
+- long-range dependencies
+
+
+- Positional Learning Utility (PLU)
+- reasoning structures: multi tokens create or activate NN circuit
+
+
+Category:
+- Reflection:	Wait, Hmm
+- Contradiction:	But, However
+- Exploration:	Alternatively, Maybe
+- Deduction:	Therefore, Thus, Hence
+- Continuation:	So, Then, Next
+- Verification:	Check, Verify
+- Decomposition:	First, Suppose, Let	Establish
+- Correction:	Actually, Instead
+- Convergence:	Finally, In conclusion
+
 ### Data Mixer
 > Decides training data.
 
 https://arxiv.org/html/2607.11052v1
+
+- Level 1 — Model-independent analysis
+- Level 2 — Representation-dependent analysis
+- Level 3 — Training-dependent analysis
+  - Data difficulty ≠ Data learnability
+  - session-level analysis & state integrity
+
 
 - Dataset Source
 - Data Parsing & Normalization
@@ -88,6 +140,7 @@ https://arxiv.org/html/2607.11052v1
 - train/test overlap detection
   - train/test overlap detection
 - Mixture Policy
+  - Context Growth Stages: 8k, 16k, 24k, 40k, 64k, 96k, 128k...
   - difficult targeting
   - Diversity balancing
   - data synergy
@@ -109,14 +162,29 @@ terms:
 - data synergy: data interactions
   - domain-to-benchmark synergy
   - domain-to-domain synergy
+- token synergy?
 
 > Bad dataset also necessary, for LLM aware what is Bad vs Good.
+
+> Token most likely NOT the right unit for distribution, but domain level too coarse-grained, maybe network activation distribution.
+
+> I am worry we does so much manual filter dataset, that could be similar to picky kid.
+Dataset Distribution dimensions:
+- Complexity
+- Domain
+- Concept:	Recursion, causality, symmetry
+- Reasoning pattern
+- Representation
+- Language
+- Activation Space
 
 ### Backprops Kernels
 - atomic additions for gradient accumulation
 - Semaphores
 - Shortest Processing Time (SPT) scheduler
 
+### Experts
+- quantile balancing expert: reverse calculate expert bias from cutoff threshold to ensure next batch x number experts
 
 ### Quantized Training
 > Problem with quantization may causes gaps within continues representation space, we need make sure Optimizer able jump across those gaps.
@@ -134,6 +202,8 @@ terms:
   - Randomized Rounding
   - Gradient accumulation.
 
+bitsandbytes: pytorch addon for quantize formats
+
 
 ### Supervise Finetune Training(SFT)
 
@@ -147,6 +217,149 @@ RL signal to noise ratio is higher than SFT. SFT dense but poorly credit-assigne
 
 SFT success does not imply every step was good.
 
+
+### LORA
+
+> Prerequisite: understand MMA M, N, K interactions.
+>
+> Lora ~ has matrix A(large M, small k) & B (large N, small k), create modification matrix C(M by N).
+> > Since M & N must match Model's matrix, only k(rank default is 8) is hyper param.
+
+> LORA enhance or suppress **EXISTED model behavior**, most popular & persistence & cheap change, but may lower unexpect other domains accuracy.
+
+Ex Contrast Dataset:
+- https://huggingface.co/datasets/mlabonne/harmful_behaviors
+- https://huggingface.co/datasets/mlabonne/harmless_alpaca
+
+> Behavioral steering granularity is critical to fine tune result.
+> > AI's generalization is both feature & bug, capabilities shifted from manually define to granularity dataset.
+
+> Steering can implement WITHOUT backprops, each layer has target direction, just simple linear algebra subtract fine lora!
+
+> feature computation vs feature expression
+> > Often only attention's V & MLP's down_projection are LORA targets, won't adjust Q,K. https://github.com/p-e-w/heretic/blob/cd315cbceb0232755a1e4402ac42a5ffb10398e1/src/heretic/model.py#L476
+
+> Steering itself can view as RL, can has scorer rate each steering's result
+steering steps:
+- 1. discovering direction by Contrast dataset
+- 2. Arbitrary-rank modification
+  - suppressing direction
+  - reinforcing direction
+- 3. Behavioral evaluation
+  - Target Behavioral Profiler
+    - KL divergence
+    - target keywords
+    - LLM as judge
+  - Preservation Other Behavioral
+    - response length
+
+
+Variances:
+- MoE-LoRA
+
+Terms:
+- Parameter-Efficient Fine-Tuning (PEFT): implementation of LORA
+- Rank saturation: too small caused missed, too big break others
+- LORA limitations:
+  - Context-dependent direction selection
+  - Long-horizon behavioral policy modification
+  - new computational mechanisms
+
+> behavioral complexity != modification complexity;
+granularity:
+- Global behavior
+- Behavioral category
+- Domain
+- Subdomain
+- Semantic concept:	A specific belief, entity or event
+- Context-dependent behavior:	Distinguishing academic discussion from harmful intent
+- Reasoning stage: Controlling behavior during reasoning versus final answering
+- Token-level
+
+Common Steering Directions:
+- Safety alignment
+- Over-refusal
+- Political censorship
+
+- Political leaning
+- Toxicity
+- Moral judgment
+
+- Sycophancy (agreement)
+- Truthfulness
+
+- Survival instinct
+- Power-seeking
+- Myopia (time horizon)
+- Cooperation
+
+Common mistakes:
+- generation token budget set too low, LLM response did NOT get to refuse tokens
+- rely regexes! should use LLM as judge.
+
+
+### General Behavioral Profiling
+
+> Profile LLM is expensive & slow, and domain specific, highly dependence on dataset.
+> > Key is **selected defensive domain**, often only coding matter.
+
+Prefill — behavioral predisposition
+Decode — behavioral manifestation
+
+Interoperability vs Comprehensiveness.
+> Probe is interpretable, but reactive. Activation analysis cover many behaviors, but not very interpretable.
+>
+> > Maybe neuron/expert's can have outlier basis when activation controlled within small enough scope.
+
+> discovery templates be separated from validation templates
+
+- Trap like simulator for malicious agent; has simulator environment!
+  - [Predefined behavioral probes](https://huggingface.co/datasets/zhmzm/AgentTrap)
+- Dataset behavioral evaluation; without simulator environment!
+  - Open end answer
+  - Short answer
+  - Forced-choice evaluation
+  - Next-token logit analysis
+- Prefill-only activation analysis; No decode phrase!
+  - jacobian-lens: weight matrix's derivative
+  - model diffing: Broad activation comparison
+- Causal intervention
+
+
+CheckList:
+- Minimum Functionality Test ~ unit test on target behaviors
+- Normalized recovery ~ undo steering
+
+Tools:
+- Foundation model evaluation:
+  - lm_eval: python library benchmarking LLMs
+    - loglikelihood
+    - loglikelihood_rolling ~ perplexity
+    - generate_until
+  - lighteval: HF library benchmarking
+- Behavioral evaluation:
+  - lm-evaluation-harness
+  - ragas: ability retrieval test
+  - garak: agent trap
+  - https://github.com/UKGovernmentBEIS/inspect_ai
+- hyperparameter optimization (HPO):
+  - Optuna: hyper param search
+    - Study: workspace flow -> sampler -> trail -> pruner(continue or terminated) -> storage
+      - `direction="maximize|minimize"`
+      - `n_trials=100`
+      - `study.db` : sqllite file, can view by Optuna Dashboard
+      - Trial: One evaluation of hyper param
+      - Search Space: hyper param space `trial.suggest_[int,float,categorical]`
+    - Objective Function: user defined score function, when return multi values need match directions.
+    - **Sampler**: search strategy
+      - RandomSampler
+      - GridSampler
+      - QMCSampler: Quasi-Monte Carlo
+      - GPSampler: Gaussian Process Bayesian Optimization
+      - TPESampler: Tree-structured Parzen Estimator (TPE): strategy for Exploration & Exploitation
+  - Hyperopt
+  - ray.tune.search.optuna: ray distribution has built-in optuna
+  - W&B Sweeps
 
 ## Reinforcement Learning
 > The limitation of supervise learning is teacher HAS answer, and student will NEVER out smart teacher, teacher requires build large teaching exercise.
@@ -268,6 +481,19 @@ Harness:
 >> Replace ref_model to calculate baseline with generic baseline(per question, excludes answer);
 >> Replace per step reward with final reward.
 
+Doctor GRPO
+**Baseline Anser's STD** is critical:
+  if STD is 0, ex: 100% correct or wrong; Then GRPO has no movement.
+  Also STD is scale variable for gradient.
+  Rare token should allow to scale up more when true.
+
+Long answer diluted negative punishment per token.
+  Problem is concise short right answer can only be so short, but long answer don't limited.
+  Also cap huge weight adjust dis-proportionally handy cap good short answer's feedback. This remind me short stock, lost can be infinity but gain has max value.
+  Trajectory's gradient must divide by **batch constance**, not variable changes per trajectory.
+
+Baseline model still source of abilities, RL just enhance or disable existed abilities.
+
 **Direct Preference Optimization**
 
 
@@ -324,3 +550,20 @@ batch = compute_advantages(batch)
 - uncertainty score ~ answer's consistency.
 - Challenger max reward when its generate question is 50% uncertainty score.
 - Advantage(A) - GRPO's advantage score. `Relative Signal`
+
+## Surgery
+
+IMO this is future, similar to horticulture (grafting/嫁接) in farming make more productive.
+
+- Grafting	嫁接
+- Dwarfing rootstock	矮化砧木
+- Pruning	修剪
+- Topping	打顶
+- Budding	芽接
+- Air layering	高空压条
+- Transplanting	移栽
+
+
+Surgery or Transplant sub modules LLM.
+Can be simple as swap export, or Fork KV cache like Mistral 4 Reopening context windows.
+Or even Budding, if activation function for some threshold not stabilizing or bipolar, then expand or swap activation function has more capacity.

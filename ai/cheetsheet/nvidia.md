@@ -5,7 +5,7 @@
     - GPU Driver
     - CUDA Toolkit
     - NCCL
-    - Mellanox OFED Driver
+    - **Mellanox OFED Driver**: IBG subnet manager software
     - GPU Direct Storage (GDS)
     - NVIDIA® System Management (NVSM)
     - Flash Linear Attention (FLA) `is NVIDIA optimized kernels.`

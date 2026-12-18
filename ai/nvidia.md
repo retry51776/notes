@@ -121,6 +121,7 @@ DC components:
 ### Server Tray
 
 - CPU * 2
+  - Integrated Heat Spreader (IHS)
 - GDDR
 - GPU * 8
   - SM
@@ -148,6 +149,7 @@ DC components:
 ### Nvidia Product Lines
 
 - DSX POD `DC in Container ~ 7 racks`
+- Rubin Ultra NVL576
 - **Rubin NVL 144 CPX** `CPX means cluster comes w LPU`
 - **NVL72 Cluster**: 72 × B200 GPUs. 13.5TB HBM 17TB RAM @ 1440PFLOP
 - **DGX SuperPOD**: n × NVL72 Nodes.
@@ -168,7 +170,7 @@ DC components:
 - **Tegra** – Embedded/mobile GPUs.
 
 Video GPU components:
-- RTX Core: Ray tracing `Tree Traverse through bounding volume hierarchy`
+- RTX Core: Ray tracing `Tree Traverse through bounding volume hierarchy (BVH)`
 - Raster Unit: Vector → pixel conversion
 - Texture Unit: Apply textures to geometry
 - NVENC / NVDEC: Video encode/decode
@@ -186,6 +188,8 @@ Video GPU components:
 
 - NVLink [5, 6, 8]: GPU to GPU
   - Part of /dev/nvidia; No linux exposure
+
+- NV-HBI: Die to Die @ 10TB/s
 
 Analogy: A Shipping Port with Cranes
 
@@ -208,7 +212,18 @@ Important Network Settings:
 
 ### Storage
 
-GPUDirect Storage (GDS) support 27 GBps
+GPUDirect Storage (GDS) support 27 GBps, need File System support, often uses Parallel File System (PFS).
+
+GDS uses both Portable Operating System Interface (POSIX) & non-POSIX api `cuFileRead/cuFileWrite`.
+
+File System:
+- ext4
+- NFS
+- PFS:
+  - Lustre
+  - BeeGFS
+  - IBM Storage Scale (GPFS)
+  - WEKA
 
 - Boot SSD: OS, bootloader, system software
 - Data SSD
@@ -236,6 +251,9 @@ GPUDirect Storage (GDS) support 27 GBps
 - Diagnostic:
   - NVIDIA Modular Diagnostic Software (MODS)
   - NV Data Center GPU Manager (DCGM)
+
+Relative Open Source:
+- [OpenSM: subnet-management service](https://github.com/linux-rdma/opensm)
 
 ### Modular Diagnostic Software
 > Not public, often bundle in FLASH USB with TinyLinux.

@@ -140,13 +140,56 @@ Just like visual information not only in each frame, but the DIFFERENCES between
 
 Understanding is not only within token, but between tokens. That is why transformer's attention works so well.
 
-## Modality
+## Generalization
 
-Data modality nature determent architecture efficiency.
-Data ~ random numbers; LLM ~ sorting algorithm;
+> What is nature generalization?
+>
+> Aggregation → Noise suppression → Invariant representation → Generalization
+> As N increases, independent zero-mean noise diminishes while shared structure survives.
+> > correlated errors can survive aggregation.
+>
+> model progressively discards irrelevant variation
+> > Each level discards specific condition while potentially increasing transferability.
 
-Noise & Throughput:
-Visual > Language > Gene(DNA/RNA)
+Dormant neurons:
+> Circuit & Weights ONLY get BP pressure when it's contribute to output. Is there pressure for neuron just simply sit out all activities to avoid BP pressure?
+Avoid Techs:
+  - Weight decay: inactivity neuron's magnitude will eventually stand out, then contribute to activation
+- KPI:
+  - Activation frequency
+  - Gradient magnitude
+  - Cross-task reuse
+  - Ablation impact
+  - Functional persistence across checkpoints
+
+Ideas:
+- is Universal representation prerequisites?
+- Which more important?
+  - Data
+  - Architecture
+  - Algo?
+- Maybe Attention QK can fast disengage is key, imply MLP slower to adapt.
+
+> Relationship between scale, emergence, stability, and generalization? maybe similar to Central Limit Theorem generalization emerge from scale
+from more stability to least:
+  - Model Behavior
+  - Residual Activation
+  - Model Weight
+  - Model KV cache
+
+- Exaptation（外适应 / 功能征用）: Biology existing structure that evolved for one function gets repurposed for another function.
+  - Transfer learning can explain by this
+- Can scaling law explain by this?
+  - scaling law's power-law decay property algin with  
+  - Noise suppression: explain necessity to scale data
+  - Resolution-limited: explain necessity to scale parameter
+  - compute: rearrange to find Invariant representation
+
+common model behavior:
+- Information retrieval
+- Pattern matching
+- Sequence tracking
+- Variable binding
 
 ## Continue Learning
 
@@ -156,6 +199,25 @@ Maybe for some repeat tasks, warm up KV cache that repeat trigger. similar to Pr
 
 ## IMO
 
+- people anthropomorphize even cats, let alone AI.
+- Everyone want to publish positive result, but not counterfactual.
+- LORA 6 x Param Flops; Inference 2 x Param Flops; But often behavior analysis need cover wider domain than fine tune domain. Also LLM as judge add another compute cost on top review logic! So often verification cost > fine tune cost.
+- Personalized Agent is nightmare for PM to debug.
+- We ALL distill from LLM. That is nature/purpose of communication.
+- That is no system can ensure future circuits comparability. 
+- People's memory has distinct tiers, on time scale.
+- Seems 4bits representation is stable now, but why not any lower precision? Is that some representation space fundamentally need some number range? or some MMA ops? Weight space programming seem similar to muscle control.
+- AI reduce forecast visibility so much that reduce investment.
+- AI mechinterp ~ speculation
+- should AI be user's fiduciary or provider's contractor? Maybe multi levels similar to gun control, automatic is under restriction, semi are allow.
+- In pretraining paradigm have large dataset, BP makes sense to small & disperse changes. But in Online RL paradigm have limited dataset, we will need sparse, circuit-aware, temporally coherent parameter modification.
+  - Idea 1: RS expert active by KV prefix hash. Sacrifice neuron's capacity efficiency for precision. ~ Attention Block
+  - Idea 2: Add Expert routing Attention Block's output, include loop
+  - Idea 3: Mutli layers KV cache tree, Least frequently used, enhance long seq.
+    - Problem is each layer evict different KV position, evict assume both future token & deeper layers won't invoke.
+  - Idea 4: create artificial decay KV storage, let Attention Block decide KV cache's decay schedule.
+  - similar to domain synergy interference, token at RS activation synergy? LLM architecture hardcode pipeline flow order. Stability are created, avoid infinity loop, but maybe leave enough compute room per token. I am honestly surprised we still uses tokenizer today. 
+- Often model will have different success rate on same question, maybe because seed. But when enough recycle history, often able to reach 100% success rate. Imply model fundamental circuit are there, just need some way activate them.
 - GPU hardware performance ~ water fall decrease; TPU performance linear decrease with communicate distance.
 - Mobile age is NOT new information medium, it's NEW behavior collector. Agent is NOT new info medium.
   - Internet is agitator of info, which large info give birth to LLM.
@@ -556,6 +618,7 @@ Training often uses beam search, while inference favors sequential revision.
 
 ### 2026
 
+- model diff https://arxiv.org/pdf/2602.11729
 - Weight-Space Programming https://rikiyat.github.io/blog/weight-space-programming/
   - Weight & Training Description & Scene.txt & Text Feedback
   - Kinda repair process: removed obstacle(ex: reasoning loop, refusal), not add ability!

@@ -6,6 +6,8 @@
 >
 ## Life
 
+- "Give me chastity and continence, but not yet" @ Saint Augustine
+
 - Repetition training is the most effective way to change. `Not talking about memory, just habits.`
 
 - Do not ask whether a statement is true until you know what it means. @Errett Bishop

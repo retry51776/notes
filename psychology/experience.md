@@ -189,6 +189,12 @@
 - **Goal Setting**: Define clear goals and rules upfront, then remain flexible to adjust consensus as new information emerges.
 - That correction is often much more valuable than another fact.
   - Don’t merely note what was wrong. Identify the condition that causes it.
+- Musk 5 steps cycles:
+  - 1. Question every requirement
+  - 2. Delete the part or process
+  - 3. Simplify and optimize
+  - 4. Accelerate cycle time
+  - 5. Automate
 
 ---
 
